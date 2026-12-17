@@ -1,11 +1,10 @@
-
 import torch
 import torch.nn as nn
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from PIL import Image, UnidentifiedImageError
 from contextlib import asynccontextmanager
 import io
-
+import os
 
 # 1. Define CNN model
 class CNN(nn.Module):
@@ -29,7 +28,6 @@ class CNN(nn.Module):
         x = self.fc(x)
         return x
 
-
 # 2. FashionMNIST class labels
 labels = [
     "T-shirt/top",
@@ -44,7 +42,6 @@ labels = [
     "Ankle boot"
 ]
 
-
 # 3. Load model once at startup
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -52,12 +49,12 @@ async def lifespan(app: FastAPI):
     model = CNN()
 
     model.load_state_dict(
-        torch.load(
-            "best_model.pth",
-            map_location="cpu",
-            weights_only=True
-        )
+    torch.load(
+       os.getenv("MODEL_PATH", "/model/best_model.pth"),
+        map_location="cpu",
+        weights_only=True
     )
+)
 
     model.eval()
 
@@ -65,9 +62,7 @@ async def lifespan(app: FastAPI):
 
     yield
 
-
 app = FastAPI(lifespan=lifespan)
-
 
 # 4. POST prediction endpoint
 @app.post("/predict")
