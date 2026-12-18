@@ -1,0 +1,41 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+models/
+weights/
+runs/
+wandb/
+
+# Datasets (Task 2 MNIST, Task 5 tenders)
+data/
+datasets/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+
+# Generated outputs
+inventory.jsonl
+*.log
+outputs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
