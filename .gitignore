@@ -1,3 +1,4 @@
+```gitignore
 # Python cache
 __pycache__/
 *.py[cod]
@@ -11,19 +12,37 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
+*.safetensors
 checkpoints/
 models/
 weights/
 runs/
 wandb/
 
-# Datasets (Task 2 MNIST, Task 5 tenders)
+# Datasets
 data/
 datasets/
+Task 2/data/
+
+# Tender documents and images
 *.pdf
 *.png
 *.jpg
 *.jpeg
+
+# Task 5 - Tender data
+Task 5/raw_pdfs/
+Task 5/rendered_pages/
+Task 5/page_labels.jsonl
+Task 5/qa_dataset.csv
+
+# Task 6 - Tender images and generated results
+Task 6/raw images/
+Task 6/task6_results.json
+Task 6/task6_performance_report.csv
+task6_results.json
+task6_performance_report.csv
+Task 6.zip
 
 # Generated outputs
 inventory.jsonl
@@ -34,21 +53,3 @@ outputs/
 .DS_Store
 Thumbs.db
 .vscode/
-
-# Task 5 - Tender data
-Task 5/raw_pdfs/
-Task 5/rendered_pages/
-Task 5/page_labels.jsonl
-Task 5/qa_dataset.csv
-
-# Model weights
-*.pth
-*.pt
-*.safetensors
-
-# Python generated files
-__pycache__/
-*.pyc
-
-# Datasets
-Task 2/data/
