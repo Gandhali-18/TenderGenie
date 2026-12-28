@@ -1,29 +1,46 @@
+
 import pymupdf
 import json
+import os
+
+input_folder = "raw_pdf"
+output_file = "inventory.jsonl"
 
 try:
-    with pymupdf.open("ML Lab.pdf") as pdf:
-        with open("inventory.jsonl", "w", encoding="utf-8") as file:
+    with open(output_file, "w", encoding="utf-8") as file:
 
-            for page_index in range(pdf.page_count):
-                page = pdf.load_page(page_index)
+        for filename in os.listdir(input_folder):
 
-                width = page.rect.width
-                height = page.rect.height
+            if not filename.lower().endswith(".pdf"):
+                continue
 
-                has_text_layer = bool(page.get_text().strip())
+            pdf_path = os.path.join(input_folder, filename)
 
-                record = {
-                    "file": "ML Lab.pdf",
-                    "page": page_index + 1,
-                    "width": width,
-                    "height": height,
-                    "has_text_layer": has_text_layer
-                }
+            try:
+                with pymupdf.open(pdf_path) as pdf:
 
-                file.write(json.dumps(record) + "\n")
+                    for page_index in range(pdf.page_count):
 
-    print("PDF inventory created successfully!")
+                        page = pdf.load_page(page_index)
+
+                        record = {
+                            "file": filename,
+                            "page": page_index + 1,
+                            "width": page.rect.width,
+                            "height": page.rect.height,
+                            "has_text_layer": bool(
+                                page.get_text().strip()
+                            )
+                        }
+
+                        file.write(json.dumps(record) + "\n")
+
+                print(f"Processed successfully: {filename}")
+
+            except Exception as e:
+                print(f"File could not be processed: {filename} - {e}")
+
+    print("\nPDF inventory created successfully!")
 
 except Exception as e:
-    print(f"File could not be processed: {e}")
+    print(f"Inventory creation failed: {e}")
