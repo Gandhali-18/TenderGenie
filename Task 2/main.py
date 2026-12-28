@@ -5,7 +5,7 @@ from torchvision import datasets
 from torchvision.transforms import v2
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print("Device: ",device)
+print("Device:", device)
 
 # 1. Load FashionMNIST dataset
 transform = v2.Compose([
@@ -33,7 +33,6 @@ train_data, val_data = random_split(
     [55000, 5000],
     generator=torch.Generator().manual_seed(42)
 )
-
 
 # 3. Create DataLoaders
 train_loader = DataLoader(
@@ -67,6 +66,7 @@ class CNN(nn.Module):
             nn.Flatten(),
             nn.Linear(16 * 14 * 14, 10)
         )
+
     def forward(self, x):
         x = self.conv(x)
         x = self.fc(x)
@@ -75,6 +75,7 @@ class CNN(nn.Module):
 # 5. Initialize model, loss and optimizer
 model = CNN()
 loss_fn = nn.CrossEntropyLoss()
+
 optimizer = torch.optim.Adam(
     model.parameters(),
     lr=0.001
@@ -83,28 +84,36 @@ optimizer = torch.optim.Adam(
 # 6. Training and validation loop
 epochs = 12
 best_val_loss = float("inf")
+best_epoch = 0
 
 for epoch in range(epochs):
+
     # Training phase
     model.train()
     train_loss = 0
+
     for images, labels in train_loader:
         predictions = model(images)
         loss = loss_fn(predictions, labels)
+
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
+
         train_loss += loss.item()
+
     train_loss /= len(train_loader)
 
     # Validation phase
     model.eval()
     val_loss = 0
+
     with torch.no_grad():
         for images, labels in val_loader:
             predictions = model(images)
             loss = loss_fn(predictions, labels)
             val_loss += loss.item()
+
     val_loss /= len(val_loader)
 
     # Display loss
@@ -115,14 +124,18 @@ for epoch in range(epochs):
     # Save best checkpoint
     if val_loss < best_val_loss:
         best_val_loss = val_loss
+        best_epoch = epoch + 1
+
         torch.save(
             model.state_dict(),
             "best_model.pth"
         )
-        print("Best checkpoint saved!")
+
+        print(f"Best checkpoint saved at Epoch {best_epoch}!")
 
 # 7. Reload best checkpoint
 print("\nReloading best checkpoint...")
+
 model.load_state_dict(
     torch.load(
         "best_model.pth",
@@ -130,6 +143,7 @@ model.load_state_dict(
         weights_only=True
     )
 )
+
 print("Best checkpoint loaded successfully!")
 
 # 8. Evaluate on test dataset
@@ -141,11 +155,14 @@ with torch.no_grad():
     for images, labels in test_loader:
         predictions = model(images)
         predicted_labels = predictions.argmax(dim=1)
+
         correct += (predicted_labels == labels).sum().item()
         total += labels.size(0)
 
 # 9. Calculate test accuracy
 accuracy = (correct / total) * 100
+
 print("\nFinal Test Results")
+print(f"Best Epoch: {best_epoch}/{epochs}")
 print(f"Best Validation Loss: {best_val_loss:.4f}")
 print(f"Test Accuracy: {accuracy:.2f}%")
